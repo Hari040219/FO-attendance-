@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { Readable } from 'stream';
 import { getSheets, getDrive, SHEET_ID, ensureAttendanceSheet, getPhotoFolderId } from '../../../lib/google';
 import { distanceMeters, formatInTz } from '../../../lib/geo';
+import { FO_PIN_BY_NAME } from '../../../lib/fo-names';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -31,9 +32,11 @@ export async function POST(req) {
     // 1. Verify FO + PIN
     const fosRes = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID(), range: 'FOs!A2:B' });
     const fo = (fosRes.data.values || []).find((r) => String(r[0] || '').trim() === name);
-    if (!fo || String(fo[1] || '').trim() !== String(pin).trim()) {
-      return reply(false, 'Wrong PIN.');
-    }
+    const sheetPin = fo ? String(fo[1] || '').trim() : '';
+    const pinMatches = sheetPin
+      ? sheetPin === String(pin).trim()
+      : FO_PIN_BY_NAME[name] === String(pin).trim();
+    if (!pinMatches) return reply(false, 'Wrong PIN.');
 
     // 2. Verify location + selfie
     const dist = Math.round(distanceMeters(lat, lng, OFFICE_LAT, OFFICE_LNG));

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "generate:pins": "node scripts/generate-fo-pins.cjs"
   },
   "dependencies": {
     "googleapis": "^191.0.0",

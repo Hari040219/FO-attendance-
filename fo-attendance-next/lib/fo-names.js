@@ -157,3 +157,10 @@ export const FO_NAMES = [
   'Mohammed Kaif',
   'Varaprasad',
 ];
+
+export const FO_PIN_BY_NAME = Object.fromEntries(
+  FO_NAMES.map((name, index) => [
+    name,
+    `FOE${String(index + 1).padStart(3, '0')}`,
+  ])
+);
